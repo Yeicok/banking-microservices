@@ -15,9 +15,9 @@ public class Customer extends Person {
                      String address, String phone, String clientId, String passwordHash, boolean active) {
         super(id, name, gender, age, identification, address, phone);
         if (clientId == null || !CLIENT_ID.matcher(clientId).matches()) {
-            throw new DomainValidationException("clientId must be 3 to 30 characters: letters, digits, '.', '_' or '-'");
+            throw new DomainValidationException("El clienteId debe tener entre 3 y 30 caracteres: letras, dígitos, '.', '_' o '-'");
         }
-        requireNotBlank(passwordHash, "passwordHash");
+        requireNotBlank(passwordHash, "La contraseña");
         this.clientId = clientId;
         this.passwordHash = passwordHash;
         this.active = active;
@@ -42,7 +42,7 @@ public class Customer extends Person {
     }
 
     public void changePassword(String passwordHash) {
-        requireNotBlank(passwordHash, "passwordHash");
+        requireNotBlank(passwordHash, "La contraseña");
         this.passwordHash = passwordHash;
     }
 

@@ -19,7 +19,7 @@ public abstract class Person {
 
     protected Person(Long id, String name, Gender gender, int age, String identification,
                      String address, String phone) {
-        requireNotBlank(identification, "identification");
+        requireNotBlank(identification, "La identificación");
         validatePersonalData(name, gender, age, address, phone);
         this.id = id;
         this.identification = identification;
@@ -40,22 +40,22 @@ public abstract class Person {
     }
 
     private static void validatePersonalData(String name, Gender gender, int age, String address, String phone) {
-        requireNotBlank(name, "name");
-        requireNotBlank(address, "address");
+        requireNotBlank(name, "El nombre");
+        requireNotBlank(address, "La dirección");
         if (gender == null) {
-            throw new DomainValidationException("gender is required");
+            throw new DomainValidationException("El género es obligatorio");
         }
         if (age < MIN_AGE || age > MAX_AGE) {
-            throw new DomainValidationException("age must be between " + MIN_AGE + " and " + MAX_AGE);
+            throw new DomainValidationException("La edad debe estar entre " + MIN_AGE + " y " + MAX_AGE);
         }
         if (phone == null || !PHONE.matcher(phone).matches()) {
-            throw new DomainValidationException("phone must contain 7 to 15 digits");
+            throw new DomainValidationException("El teléfono debe tener entre 7 y 15 dígitos");
         }
     }
 
     protected static void requireNotBlank(String value, String field) {
         if (value == null || value.isBlank()) {
-            throw new DomainValidationException(field + " must not be blank");
+            throw new DomainValidationException(field + " no puede estar vacío");
         }
     }
 
