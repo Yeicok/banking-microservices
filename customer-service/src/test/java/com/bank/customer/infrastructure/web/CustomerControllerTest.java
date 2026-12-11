@@ -7,6 +7,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -66,6 +67,7 @@ class CustomerControllerTest {
 
         mockMvc.perform(get("/api/clientes/99"))
                 .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("Cliente no encontrado"));
     }
 
@@ -74,5 +76,15 @@ class CustomerControllerTest {
         doNothing().when(customerService).delete(1L);
 
         mockMvc.perform(delete("/api/clientes/1")).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void get_nonNumericId_returns400() throws Exception {
+        mockMvc.perform(get("/api/clientes/abc")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void delete_onCollection_returns405() throws Exception {
+        mockMvc.perform(delete("/api/clientes")).andExpect(status().isMethodNotAllowed());
     }
 }
