@@ -12,6 +12,6 @@
 
     <modules>
         <module>customer-service</module>
-        <!-- <module>account-service</module> enabled in Task 5 -->
+        <module>account-service</module>
     </modules>
 </project>
