@@ -16,6 +16,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +73,8 @@ class MovementFlowIntegrationTest {
                     pool.submit(() -> withdrawAfter(start)),
                     pool.submit(() -> withdrawAfter(start)));
             start.countDown();
-            List<Integer> statuses = List.of(futures.get(0).get(), futures.get(1).get());
+            List<Integer> statuses = List.of(futures.get(0).get(30, TimeUnit.SECONDS),
+                    futures.get(1).get(30, TimeUnit.SECONDS));
             assertThat(statuses).containsExactlyInAnyOrder(201, 422);
         } finally {
             pool.shutdownNow();
