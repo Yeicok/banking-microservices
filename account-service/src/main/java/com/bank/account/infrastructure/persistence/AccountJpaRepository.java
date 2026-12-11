@@ -22,6 +22,6 @@ interface AccountJpaRepository extends JpaRepository<AccountEntity, Long> {
     boolean existsByNumber(String number);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("update AccountEntity a set a.active = false where a.clientId = :clientId")
+    @Query("update versioned AccountEntity a set a.active = false where a.clientId = :clientId")
     int deactivateAllByClientId(@Param("clientId") String clientId);
 }
