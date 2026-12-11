@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CustomerRequest(
-        @NotBlank String nombre,
-        @NotBlank @Pattern(regexp = "MASCULINO|FEMENINO|OTRO", message = "must be MASCULINO, FEMENINO or OTRO") String genero,
+        @NotBlank @Size(max = 100) String nombre,
+        @NotBlank @Pattern(regexp = "MASCULINO|FEMENINO|OTRO", message = "debe ser MASCULINO, FEMENINO u OTRO") String genero,
         @NotNull Integer edad,
-        @NotBlank String identificacion,
-        @NotBlank String direccion,
-        @NotBlank String telefono,
-        @NotBlank String clienteId,
-        @NotBlank @Size(min = 4) String contrasena,
+        @NotBlank @Size(max = 20) String identificacion,
+        @NotBlank @Size(max = 200) String direccion,
+        @NotBlank @Size(max = 15) String telefono,
+        @NotBlank @Size(max = 30) String clienteId,
+        @NotBlank @Size(min = 4, max = 72) String contrasena,
         Boolean estado) {
 }

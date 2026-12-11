@@ -45,4 +45,12 @@ class MovementControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.valor").exists());
     }
+
+    @Test
+    void post_valorTooManyDigits_returns400() throws Exception {
+        mockMvc.perform(post("/api/movimientos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"numeroCuenta\":\"478758\",\"valor\":12345678901234}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.valor").exists());
+    }
 }

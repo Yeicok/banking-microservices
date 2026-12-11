@@ -3,6 +3,7 @@ package com.bank.account.infrastructure.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,8 @@ import com.bank.account.domain.exception.CustomerNotFoundException;
 import com.bank.account.domain.model.Account;
 import com.bank.account.domain.model.AccountType;
 import java.math.BigDecimal;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -63,5 +66,39 @@ class AccountControllerTest {
                         .content(BODY.formatted("Premium")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.tipoCuenta").exists());
+    }
+
+    @Test
+    void post_saldoInicialTooManyDigits_returns400() throws Exception {
+        String body = BODY.formatted("Corriente").replace("\"saldoInicial\":1000", "\"saldoInicial\":12345678901234");
+
+        mockMvc.perform(post("/api/cuentas").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.saldoInicial").exists());
+    }
+
+    @Test
+    void post_dataIntegrityViolation_returns409WithoutSqlDetails() throws Exception {
+        given(accountService.create(any(CreateAccountCommand.class)))
+                .willThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint"));
+
+        mockMvc.perform(post("/api/cuentas").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.formatted("Corriente")))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail")
+                        .value("Conflicto de datos: el recurso ya existe o viola una restricción"));
+    }
+
+    @Test
+    void post_optimisticLockFailure_returns409() throws Exception {
+        given(accountService.create(any(CreateAccountCommand.class)))
+                .willThrow(new ObjectOptimisticLockingFailureException(Account.class, 1L));
+
+        mockMvc.perform(post("/api/cuentas").contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.formatted("Corriente")))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Conflicto de concurrencia, reintente la operación"));
     }
 }

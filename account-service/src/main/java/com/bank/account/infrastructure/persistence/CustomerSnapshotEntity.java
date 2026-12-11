@@ -11,10 +11,10 @@ import java.time.Instant;
 public class CustomerSnapshotEntity {
 
     @Id
-    @Column(name = "client_id", nullable = false)
+    @Column(name = "client_id", nullable = false, length = 30)
     private String clientId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String name;
 
     @Column(nullable = false)

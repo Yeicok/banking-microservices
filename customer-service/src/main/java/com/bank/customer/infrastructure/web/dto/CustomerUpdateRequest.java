@@ -7,11 +7,11 @@ import jakarta.validation.constraints.Size;
 
 /** Full replacement of mutable fields; {@code contrasena} is optional (null keeps the current one). */
 public record CustomerUpdateRequest(
-        @NotBlank String nombre,
-        @NotBlank @Pattern(regexp = "MASCULINO|FEMENINO|OTRO", message = "must be MASCULINO, FEMENINO or OTRO") String genero,
+        @NotBlank @Size(max = 100) String nombre,
+        @NotBlank @Pattern(regexp = "MASCULINO|FEMENINO|OTRO", message = "debe ser MASCULINO, FEMENINO u OTRO") String genero,
         @NotNull Integer edad,
-        @NotBlank String direccion,
-        @NotBlank String telefono,
-        @Size(min = 4) String contrasena,
+        @NotBlank @Size(max = 200) String direccion,
+        @NotBlank @Size(max = 15) String telefono,
+        @Size(min = 4, max = 72) String contrasena,
         @NotNull Boolean estado) {
 }

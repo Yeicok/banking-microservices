@@ -17,6 +17,8 @@ import com.bank.customer.application.command.CreateCustomerCommand;
 import com.bank.customer.domain.exception.CustomerNotFoundException;
 import com.bank.customer.domain.model.Customer;
 import com.bank.customer.domain.model.Gender;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -86,5 +88,46 @@ class CustomerControllerTest {
     @Test
     void delete_onCollection_returns405() throws Exception {
         mockMvc.perform(delete("/api/clientes")).andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void post_passwordLongerThan72_returns400() throws Exception {
+        String body = VALID_BODY.replace("\"contrasena\":\"1234\"", "\"contrasena\":\"" + "a".repeat(73) + "\"");
+
+        mockMvc.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.contrasena").exists());
+    }
+
+    @Test
+    void post_nameLongerThan100_returns400() throws Exception {
+        String body = VALID_BODY.replace("\"nombre\":\"Jose Lema\"", "\"nombre\":\"" + "a".repeat(101) + "\"");
+
+        mockMvc.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.nombre").exists());
+    }
+
+    @Test
+    void post_dataIntegrityViolation_returns409WithoutSqlDetails() throws Exception {
+        given(customerService.create(any(CreateCustomerCommand.class)))
+                .willThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint"));
+
+        mockMvc.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail")
+                        .value("Conflicto de datos: el recurso ya existe o viola una restricción"));
+    }
+
+    @Test
+    void post_optimisticLockFailure_returns409() throws Exception {
+        given(customerService.create(any(CreateCustomerCommand.class)))
+                .willThrow(new ObjectOptimisticLockingFailureException(Customer.class, 1L));
+
+        mockMvc.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Conflicto de concurrencia, reintente la operación"));
     }
 }

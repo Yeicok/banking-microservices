@@ -31,7 +31,7 @@ public class MovementEntity {
     private LocalDateTime movementDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "movement_type", nullable = false)
+    @Column(name = "movement_type", nullable = false, length = 20)
     private MovementType movementType;
 
     @Column(nullable = false, precision = 15, scale = 2)

@@ -20,11 +20,11 @@ public class AccountEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 10)
     private String number;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "account_type", nullable = false)
+    @Column(name = "account_type", nullable = false, length = 20)
     private AccountType accountType;
 
     @Column(name = "initial_balance", nullable = false, precision = 15, scale = 2)
@@ -36,7 +36,7 @@ public class AccountEntity {
     @Column(nullable = false)
     private boolean active;
 
-    @Column(name = "client_id", nullable = false)
+    @Column(name = "client_id", nullable = false, length = 30)
     private String clientId;
 
     @Version

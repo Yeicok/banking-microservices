@@ -10,10 +10,10 @@ import jakarta.persistence.Table;
 @PrimaryKeyJoinColumn(name = "person_id")
 public class CustomerEntity extends PersonEntity {
 
-    @Column(name = "client_id", nullable = false, unique = true)
+    @Column(name = "client_id", nullable = false, unique = true, length = 30)
     private String clientId;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
     @Column(name = "active", nullable = false)

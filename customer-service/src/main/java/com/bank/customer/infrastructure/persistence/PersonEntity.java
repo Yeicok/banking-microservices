@@ -21,23 +21,23 @@ public class PersonEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "gender", nullable = false)
+    @Column(name = "gender", nullable = false, length = 10)
     private Gender gender;
 
     @Column(name = "age", nullable = false)
     private int age;
 
-    @Column(name = "identification", nullable = false, unique = true)
+    @Column(name = "identification", nullable = false, unique = true, length = 20)
     private String identification;
 
-    @Column(name = "address", nullable = false)
+    @Column(name = "address", nullable = false, length = 200)
     private String address;
 
-    @Column(name = "phone", nullable = false)
+    @Column(name = "phone", nullable = false, length = 15)
     private String phone;
 
     public Long getId() { return id; }
