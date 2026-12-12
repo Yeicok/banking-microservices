@@ -36,11 +36,19 @@ docker compose down -v     # detener y borrar contenedores y volumen
 
 Servicios expuestos: customer-service `http://localhost:8081`, account-service `http://localhost:8082`, RabbitMQ management `http://localhost:15672` (usuario `bank` / clave `bank`).
 
-**Puerto de Postgres ocupado.** Si el 5432 del host está en uso:
+**Puerto de Postgres ocupado.** Si el 5432 del host está en uso, definí `POSTGRES_PORT` con otro puerto. Solo cambia el puerto publicado en el host; los servicios siguen conectándose a `postgres:5432` dentro de la red de Docker.
 
 ```bash
+# bash / zsh
 POSTGRES_PORT=55432 docker compose up -d --build
 ```
+
+```powershell
+# PowerShell
+$env:POSTGRES_PORT=55432; docker compose up -d --build
+```
+
+En cualquier sistema operativo también podés crear un archivo `.env` junto a `docker-compose.yml` con la línea `POSTGRES_PORT=55432`; Docker Compose lo lee automáticamente.
 
 **Cambios en `BaseDatos.sql`.** El script solo se ejecuta cuando el volumen nombrado `pgdata` está vacío. Si lo editás, hacé `docker compose down -v` antes de volver a levantar.
 
