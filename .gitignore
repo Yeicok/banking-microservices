@@ -4,3 +4,6 @@ target/
 .vscode/
 .atl/
 .superpowers/
+# Postman app local workspace sync (deliverable is postman/*.postman_collection.json)
+postman/.postman/
+postman/postman/
